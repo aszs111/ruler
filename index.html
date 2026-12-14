@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مسطرة القياس الحقيقية والكاميرا</title>
+
+  <!-- خط المركزي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@400..700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Markazi Text', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Markazi Text', serif;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .touch-none-el {
+      touch-action: none;
+    }
+
+    .btn-press {
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.96);
+    }
+
+    /* خطوط ومقابض الكاليبر اللمسية */
+    .caliper-line {
+      position: absolute;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .caliper-handle {
+      position: absolute;
+      z-index: 30;
+      touch-action: none;
+    }
+
+    /* شريط تمرير مخصص */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 h-[100dvh] flex flex-col overflow-hidden transition-colors duration-200">
+
+  <!-- ========================================================================
+       الرأس العلوي والتبويبات الرئيسية الثلاثة
+       ======================================================================== -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-xs z-40 shrink-0">
+    <div class="max-w-4xl mx-auto px-3 pt-2.5 pb-2">
+      <!-- شريط العنوان وحالة المعايرة والوضع الليلي -->
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
+              <path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-tight">مسطرة القياس الحقيقية والكاميرا</h1>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="calibStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span id="calibStatusText" class="text-[11px] font-bold text-amber-600 dark:text-amber-400">معايرة افتراضية — يُنصح بالضبط</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- زر تبديل الوضع النهاري / الليلي -->
+        <button id="themeToggleBtn" class="btn-press p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700" title="تبديل المظهر النهاري/الليلي">
+          <!-- أيقونة الشمس (تظهر في الوضع الليلي) -->
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <!-- أيقونة القمر (تظهر في الوضع النهاري) -->
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+
+      <!-- التبويبات الرئيسية الثلاثة -->
+      <nav class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
+        <button id="tabBtnRuler" data-tab="ruler" class="main-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 2v20"/><path d="M16 6h-4"/><path d="M16 10h-2"/><path d="M16 14h-4"/><path d="M16 18h-2"/></svg>
+          <span>مسطرة الشاشة</span>
+        </button>
+
+        <button id="tabBtnCalib" data-tab="calib" class="main-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>معايرة الشاشة</span>
+        </button>
+
+        <button id="tabBtnCamera" data-tab="camera" class="main-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>القياس بالكاميرا</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       محتوى التطبيق الرئيسي
+       ======================================================================== -->
+  <main class="flex-1 relative overflow-hidden flex flex-col">
+
+    <!-- ======================================================================
+         التبويب الأول: مسطرة الشاشة الحقيقية (1:1 Screen Ruler)
+         ====================================================================== -->
+    <section id="viewRuler" class="flex-1 flex flex-col relative overflow-hidden bg-white dark:bg-slate-950">
+      
+      <!-- لوحة القراءات وأدوات التحكم العائمة -->
+      <div id="rulerHud" class="absolute top-3 left-1/2 -translate-x-1/2 z-30 w-[76%] max-w-sm bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-3xl shadow-xl p-3 text-center">
+        
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-1">
+          <span>المسافة بين المؤشرين (أ - ب)</span>
+          <button id="copyRulerBtn" class="text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 font-extrabold">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <span>نسخ النتيجة</span>
+          </button>
+        </div>
+
+        <!-- القيمة الفورية بالسنتيمتر والمليمتر -->
+        <div class="flex items-baseline justify-center gap-2 my-0.5" dir="ltr">
+          <span id="rulerCmVal" class="text-3xl sm:text-4xl font-black text-blue-600 dark:text-blue-400 tracking-tight">4.50</span>
+          <span class="text-xs font-extrabold text-slate-500">cm</span>
+          <span class="text-slate-300 dark:text-slate-700">|</span>
+          <span id="rulerMmVal" class="text-xl font-extrabold text-slate-800 dark:text-slate-100">45.0</span>
+          <span class="text-xs font-bold text-slate-500">mm</span>
+        </div>
+
+        <!-- القيمة بالإنش (البوصة) -->
+        <div class="text-xs font-bold text-amber-600 dark:text-amber-400 mb-2" dir="ltr">
+          <span id="rulerInVal">1.77</span> in &nbsp;(<span id="rulerFracVal">1 3/4"</span>)
+        </div>
+
+        <!-- أزرار الضبط الدقيق (+/- 0.1 مم) للمؤشر النشط -->
+        <div class="flex items-center justify-between gap-1.5 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl mb-2">
+          <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 px-1.5">ضبط <span id="activeCaliperBadge" class="text-rose-600 dark:text-rose-400 font-black">المؤشر ب</span>:</span>
+          <div class="flex items-center gap-1" dir="ltr">
+            <button id="fineMinusBtn" class="btn-press px-2.5 py-1 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-xs font-extrabold shadow-xs border border-slate-200 dark:border-slate-600">-0.1 mm</button>
+            <button id="finePlusBtn" class="btn-press px-2.5 py-1 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-xs font-extrabold shadow-xs border border-slate-200 dark:border-slate-600">+0.1 mm</button>
+          </div>
+        </div>
+
+        <!-- أزرار التخصيص: الوحدات، جهة المسطرة، الوضع الأفقي/العمودي، تصفير -->
+        <div class="grid grid-cols-4 gap-1 text-[10px] sm:text-[11px] font-bold">
+          <button id="cycleUnitsBtn" class="btn-press py-1.5 px-1 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            سم + إنش
+          </button>
+          <button id="flipEdgeBtn" class="btn-press py-1.5 px-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+            عكس الجهة
+          </button>
+          <button id="toggleOrientBtn" class="btn-press py-1.5 px-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+            أفقي / عمودي
+          </button>
+          <button id="zeroRulerBtn" class="btn-press py-1.5 px-1 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+            تصفير
+          </button>
+        </div>
+      </div>
+
+      <!-- لوحة رسم المسطرة ومقابض السحب -->
+      <div id="rulerStage" class="relative flex-1 w-full h-full overflow-hidden touch-none-el">
+        <canvas id="rulerCanvas" class="block w-full h-full"></canvas>
+
+        <!-- خط ومقبض نقطة البداية (أ) -->
+        <div id="caliperLineA" class="caliper-line bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.6)]"></div>
+        <div id="caliperHandleA" class="caliper-handle flex items-center gap-1 bg-blue-600 text-white px-3 py-1.5 rounded-full shadow-lg border-2 border-white cursor-grab active:cursor-grabbing">
+          <span class="text-xs font-black">أ</span>
+        </div>
+
+        <!-- خط ومقبض نقطة النهاية (ب) -->
+        <div id="caliperLineB" class="caliper-line bg-rose-600 shadow-[0_0_8px_rgba(225,29,72,0.6)]"></div>
+        <div id="caliperHandleB" class="caliper-handle flex items-center gap-1 bg-rose-600 text-white px-3 py-1.5 rounded-full shadow-lg border-2 border-white cursor-grab active:cursor-grabbing">
+          <span class="text-xs font-black">ب</span>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================
+         التبويب الثاني: نظام المعايرة الدقيقة للشاشة (Calibration)
+         ====================================================================== -->
+    <section id="viewCalib" class="hidden flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-950 p-3 sm:p-5">
+      <div class="max-w-xl mx-auto space-y-4 pb-8">
+        
+        <!-- بطاقة الشرح التوجيهية -->
+        <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/80 rounded-2xl p-3.5 text-xs sm:text-sm text-blue-950 dark:text-blue-200 leading-relaxed">
+          <strong class="block font-extrabold text-blue-700 dark:text-blue-300 mb-1">كيف تضبط دقة الشاشة 100%؟</strong>
+          ضع <strong>بطاقة صراف / هوية وطنية</strong> (مقاسها العالمي ثابت: 85.60 × 53.98 مم) أو <strong>عملة ريال معدني</strong> (24 مم) على الشاشة مباشرة، ثم حرّك شريط التمرير حتى تتطابق حدود الإطار الأزرق مع حواف الجسم الحقيقي تماماً.
+        </div>
+
+        <!-- اختيار الجسم المرجعي للمعايرة -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="calibPresetSelect" class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100">اختر الجسم المرجعي:</label>
+            <select id="calibPresetSelect" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-600">
+              <option value="card">بطاقة صراف / هوية (85.60 × 53.98 مم)</option>
+              <option value="coin">عملة ريال سعودي معدني (قطر 24.0 مم)</option>
+              <option value="ruler50">مسطرة حقيقية بطول 50 مم (5 سم)</option>
+            </select>
+          </div>
+
+          <!-- منطقة المطابقة البصرية التفاعلية 1:1 -->
+          <div class="bg-slate-100 dark:bg-slate-950 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center min-h-[240px] overflow-x-auto">
+            <span class="text-[11px] font-bold text-slate-400 mb-3">طابق حواف الجسم الحقيقي على هذا الشكل</span>
+
+            <!-- الإطار التفاعلي المرجعي -->
+            <div id="calibVisualFrame" class="relative bg-gradient-to-br from-blue-600/20 to-indigo-600/20 border-2 border-blue-600 dark:border-blue-400 rounded-xl flex flex-col items-center justify-center shadow-md select-none shrink-0" style="width: 323px; height: 204px;">
+              <!-- علامات زوايا للتوجيه البصري -->
+              <div class="absolute top-0 left-0 w-4 h-4 border-t-4 border-l-4 border-blue-600 dark:border-blue-400 rounded-tl-lg"></div>
+              <div class="absolute top-0 right-0 w-4 h-4 border-t-4 border-r-4 border-blue-600 dark:border-blue-400 rounded-tr-lg"></div>
+              <div class="absolute bottom-0 left-0 w-4 h-4 border-b-4 border-l-4 border-blue-600 dark:border-blue-400 rounded-bl-lg"></div>
+              <div class="absolute bottom-0 right-0 w-4 h-4 border-b-4 border-r-4 border-blue-600 dark:border-blue-400 rounded-br-lg"></div>
+
+              <span id="calibFrameTitle" class="text-sm font-black text-blue-800 dark:text-blue-200">85.60 × 53.98 مم</span>
+              <span id="calibFrameSubtitle" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 mt-1" dir="ltr">3.78 px/mm (96 CSS PPI)</span>
+            </div>
+          </div>
+
+          <!-- شريط التمرير وأزرار الضبط الدقيق -->
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+              <span>تصغير</span>
+              <span id="calibRatioReadout" dir="ltr" class="text-slate-800 dark:text-slate-200 font-extrabold">3.780 px/mm</span>
+              <span>تكبير</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="calibStepDownBtn" class="btn-press w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-black text-lg text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 shrink-0">-</button>
+              <input type="range" id="calibRangeSlider" min="2.2" max="7.5" step="0.005" value="3.7795" class="flex-1 accent-blue-600 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+              <button id="calibStepUpBtn" class="btn-press w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-black text-lg text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 shrink-0">+</button>
+            </div>
+          </div>
+
+          <!-- أزرار الحفظ واستعادة الافتراضي -->
+          <div class="flex items-center gap-2 pt-2">
+            <button id="saveCalibrationBtn" class="btn-press flex-1 py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>حفظ المعايرة وتطبيقها</span>
+            </button>
+            <button id="resetCalibrationBtn" class="btn-press py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm border border-slate-200 dark:border-slate-700">
+              افتراضي
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================
+         التبويب الثالث: القياس بالكاميرا والصور (Camera & Photo Measure)
+         ====================================================================== -->
+    <section id="viewCamera" class="hidden flex-1 flex-col relative overflow-hidden bg-slate-950">
+      
+      <!-- الشريط العلوي لنتيجة القياس وإعداد المرجع القياسي -->
+      <div class="bg-slate-900 text-white px-3 py-2 border-b border-slate-800 z-30 shrink-0">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          
+          <!-- بطاقة عرض النتيجة الفورية للهدف المقاس -->
+          <div class="flex items-center gap-2">
+            <div class="bg-emerald-500/15 border border-emerald-500/40 px-3 py-1 rounded-2xl">
+              <span class="text-[10px] text-emerald-300 font-bold block">الطول الحقيقي للهدف (الأخضر)</span>
+              <div class="flex items-baseline gap-1.5" dir="ltr">
+                <span id="camResCm" class="text-xl sm:text-2xl font-black text-emerald-400">--</span>
+                <span class="text-xs font-bold text-emerald-200">cm</span>
+                <span class="text-slate-600">|</span>
+                <span id="camResMm" class="text-sm font-extrabold text-white">--</span>
+                <span class="text-[11px] text-slate-400">mm</span>
+                <span class="text-slate-600">|</span>
+                <span id="camResIn" class="text-xs font-bold text-amber-300">-- in</span>
+              </div>
+            </div>
+
+            <!-- زر نسخ وتصدير النتيجة -->
+            <button id="exportCamResultBtn" class="btn-press p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1 text-xs font-bold" title="نسخ وتصدير نتيجة القياس">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span class="hidden sm:inline">نسخ</span>
+            </button>
+          </div>
+
+          <!-- اختيار مقاس الجسم المرجعي (الخط الأزرق) -->
+          <div class="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700">
+            <span class="text-[11px] font-extrabold text-sky-400 px-1.5">المرجع (أزرق):</span>
+            <select id="camRefSelect" class="bg-slate-900 text-white text-xs font-bold rounded-lg px-2 py-1.5 border border-slate-700 focus:outline-none focus:border-sky-500">
+              <option value="85.6">بطاقة صراف / هوية (85.6 مم)</option>
+              <option value="210">ورقة A4 عرض (210 مم)</option>
+              <option value="24">عملة معدنية ريال (24 مم)</option>
+              <option value="custom">مقاس مخصص (مم)...</option>
+            </select>
+            <div id="camCustomRefBox" class="hidden flex items-center gap-1">
+              <input type="number" id="camCustomRefMm" step="0.5" min="1" value="100" class="w-16 bg-slate-900 text-white text-xs font-bold rounded-lg px-1.5 py-1 border border-sky-500 text-center" dir="ltr" />
+              <span class="text-[11px] text-slate-300">مم</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- مسرح الكاميرا والصورة والكانفاس التفاعلي -->
+      <div id="cameraStage" class="relative flex-1 w-full h-full flex items-center justify-center overflow-hidden bg-black touch-none-el">
+        
+        <!-- بث الفيديو الحي من الكاميرا -->
+        <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-contain"></video>
+
+        <!-- كانفاس اللقطة المثبتة أو الصورة المرفوعة -->
+        <canvas id="frozenCanvas" class="hidden absolute inset-0 w-full h-full object-contain"></canvas>
+
+        <!-- كانفاس الرسم التفاعلي (خط المرجع الأزرق، خط القياس الأخضر، والعدسة المكبرة) -->
+        <canvas id="cameraOverlayCanvas" class="absolute inset-0 w-full h-full z-20 touch-none-el"></canvas>
+
+        <!-- شاشة البداية / بديل في حال عدم توفر إذن الكاميرا -->
+        <div id="cameraEmptyState" class="hidden absolute inset-0 z-25 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white mb-1">القياس بالكاميرا أو الصورة</h3>
+          <p id="cameraFallbackMsg" class="text-xs sm:text-sm text-slate-300 max-w-md mb-5 leading-relaxed">
+            ضع جسماً مرجعياً معروف المقاس (مثل بطاقة صراف أو عملة ريال) بجانب الجسم المراد قياسه على سطح مستوٍ، ثم شغّل الكاميرا أو ارفع صورة.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="btnStartCamera" class="btn-press flex items-center gap-2 px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow-lg">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>تشغيل الكاميرا</span>
+            </button>
+            <label class="btn-press cursor-pointer flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-extrabold text-sm shadow-lg">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              <span>رفع صورة من الجهاز</span>
+              <input type="file" id="fileInputMain" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- تلميح الاستخدام العائم أسفل الصورة -->
+        <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none bg-black/75 backdrop-blur-xs text-white px-3.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border border-white/15">
+          ضع الخط <span class="text-sky-400 font-black">الأزرق</span> على المرجع، والخط <span class="text-emerald-400 font-black">الأخضر</span> على الهدف
+        </div>
+      </div>
+
+      <!-- شريط التحكم السفلي للكاميرا -->
+      <div class="bg-slate-900 border-t border-slate-800 px-3 py-2.5 z-30 shrink-0">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+          
+          <!-- زر تثبيت الصورة / التقاط -->
+          <button id="btnFreezeCam" class="btn-press flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="freezeBtnLabel">تثبيت الصورة / التقاط</span>
+          </button>
+
+          <!-- زر التبديل بين الكاميرا الخلفية والأمامية -->
+          <button id="btnFlipCamera" class="btn-press flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-bold text-xs sm:text-sm" title="تبديل الكاميرا الخلفية / الأمامية">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/></svg>
+            <span class="hidden sm:inline">قلب الكاميرا</span>
+          </button>
+
+          <!-- زر رفع صورة -->
+          <label class="btn-press cursor-pointer flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-bold text-xs sm:text-sm" title="رفع صورة من الجهاز">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <span>صورة</span>
+            <input type="file" id="fileInputToolbar" accept="image/*" class="hidden" />
+          </label>
+
+          <!-- زر مسح / إعادة ضبط النقاط -->
+          <button id="btnResetCamPoints" class="btn-press flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800/80 font-bold text-xs sm:text-sm" title="مسح وإعادة ترتيب النقاط">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="hidden sm:inline">مسح</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- إشعار عائم للتنبيهات ونسخ النتائج -->
+  <div id="toastNotification" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-full text-xs font-extrabold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 border border-slate-700 dark:border-slate-200">
+    تم النسخ بنجاح!
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * تطبيق: مسطرة القياس الحقيقية والكاميرا
+     * - يدعم مسطرة الشاشة بمقياس حقيقي 1:1 مع مؤشري قياس لمسيين
+     * - يدعم المعايرة الدقيقة وحفظها في localStorage
+     * - يدعم القياس بالكاميرا الحية أو الصور مع العدسة المكبرة
+     * ==========================================================================
+     */
+
+    const STORAGE_KEY_PPMM = 'ar_true_ruler_ppmm_v2';
+    const STORAGE_KEY_THEME = 'ar_true_ruler_theme_v2';
+
+    // القيمة القياسية الافتراضية في المتصفحات: 96 CSS pixels per inch = 3.779527559 px/mm
+    const DEFAULT_PX_PER_MM = 96 / 25.4;
+
+    const appState = {
+      activeTab: 'ruler', // 'ruler' | 'calib' | 'camera'
+      pxPerMm: parseFloat(localStorage.getItem(STORAGE_KEY_PPMM)) || DEFAULT_PX_PER_MM,
+      isCalibrated: !!localStorage.getItem(STORAGE_KEY_PPMM),
+      darkMode: localStorage.getItem(STORAGE_KEY_THEME) === 'dark',
+
+      // حالة تبويب مسطرة الشاشة
+      ruler: {
+        orientation: 'vertical', // 'vertical' (عمودي) | 'horizontal' (أفقي)
+        edge: 'start',           // 'start' (يمين في العمودي / أعلى في الأفقي) | 'end' (يسار / أسفل)
+        unitMode: 'both',        // 'both' (سم + إنش) | 'metric' (سم/مم فقط) | 'imperial' (إنش فقط)
+        posA_mm: 15.0,           // موقع المؤشر أ بالمليمتر
+        posB_mm: 60.0,           // موقع المؤشر ب بالمليمتر
+        activeCaliper: 'B',      // المؤشر النشط للضبط الدقيق (+/- 0.1 مم)
+        dragging: null           // 'A' | 'B' | null
+      },
+
+      // حالة تبويب المعايرة
+      calib: {
+        tempPxPerMm: parseFloat(localStorage.getItem(STORAGE_KEY_PPMM)) || DEFAULT_PX_PER_MM,
+        preset: 'card' // 'card' | 'coin' | 'ruler50'
+      },
+
+      // حالة تبويب الكاميرا
+      camera: {
+        stream: null,
+        facingMode: 'environment', // 'environment' (خلفية) | 'user' (أمامية)
+        isFrozen: false,
+        hasMedia: false,
+        uploadedImage: null,
+        refMm: 85.6,
+        // إحداثيات نسبية (0..1) لنقطتي المرجع (ref1, ref2) ونقطتي الهدف (tgt1, tgt2)
+        points: {
+          ref1: { x: 0.25, y: 0.35 },
+          ref2: { x: 0.75, y: 0.35 },
+          tgt1: { x: 0.25, y: 0.65 },
+          tgt2: { x: 0.75, y: 0.65 }
+        },
+        draggingPoint: null,
+        rafId: null
+      }
+    };
+
+    // --- 1. أدوات مساعدة عامة (Toast, Clipboard, Theme) ---
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastNotification');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2300);
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ القياس: ' + text);
+      } catch (err) {
+        showToast('تعذر النسخ التلقائي');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function applyTheme() {
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      if (appState.darkMode) {
+        htmlEl.classList.add('dark');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+      } else {
+        htmlEl.classList.remove('dark');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      }
+      if (appState.activeTab === 'ruler') drawRuler();
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      appState.darkMode = !appState.darkMode;
+      localStorage.setItem(STORAGE_KEY_THEME, appState.darkMode ? 'dark' : 'light');
+      applyTheme();
+    });
+
+    function updateCalibHeaderStatus() {
+      const dot = document.getElementById('calibStatusDot');
+      const text = document.getElementById('calibStatusText');
+      if (appState.isCalibrated) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        text.className = 'text-[11px] font-bold text-emerald-600 dark:text-emerald-400';
+        text.textContent = `معايرة دقيقة محفوظة (${appState.pxPerMm.toFixed(2)} px/mm)`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        text.className = 'text-[11px] font-bold text-amber-600 dark:text-amber-400';
+        text.textContent = 'معايرة افتراضية — يُنصح بضبطها في تبويب المعايرة';
+      }
+    }
+
+    function formatInchFraction(inches) {
+      const whole = Math.floor(inches);
+      const frac = inches - whole;
+      let num = Math.round(frac * 16);
+      if (num === 0) return `${whole}"`;
+      if (num === 16) return `${whole + 1}"`;
+      let den = 16;
+      while (num % 2 === 0 && den % 2 === 0) {
+        num /= 2;
+        den /= 2;
+      }
+      return whole > 0 ? `${whole} ${num}/${den}"` : `${num}/${den}"`;
+    }
+
+
+    // --- 2. التنقل بين التبويبات الرئيسية الثلاثة ---
+    const tabButtons = document.querySelectorAll('.main-tab-btn');
+    const views = {
+      ruler: document.getElementById('viewRuler'),
+      calib: document.getElementById('viewCalib'),
+      camera: document.getElementById('viewCamera')
+    };
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+
+      tabButtons.forEach(btn => {
+        const isTarget = btn.dataset.tab === tabName;
+        if (isTarget) {
+          btn.className = 'main-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs transition-all';
+        } else {
+          btn.className = 'main-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+        }
+      });
+
+      Object.entries(views).forEach(([key, el]) => {
+        if (key === tabName) {
+          el.classList.remove('hidden');
+          if (key !== 'calib') el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+
+      if (tabName === 'ruler') {
+        drawRuler();
+      } else if (tabName === 'calib') {
+        appState.calib.tempPxPerMm = appState.pxPerMm;
+        document.getElementById('calibRangeSlider').value = appState.calib.tempPxPerMm;
+        updateCalibrationPreview();
+      } else if (tabName === 'camera') {
+        initCameraView();
+      }
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+
+    // ==========================================================================
+    // 3. منطق مسطرة الشاشة الحقيقية (1:1 Screen Ruler)
+    // ==========================================================================
+    const rulerStage = document.getElementById('rulerStage');
+    const rulerCanvas = document.getElementById('rulerCanvas');
+    const rulerCtx = rulerCanvas.getContext('2d');
+    const lineA = document.getElementById('caliperLineA');
+    const handleA = document.getElementById('caliperHandleA');
+    const lineB = document.getElementById('caliperLineB');
+    const handleB = document.getElementById('caliperHandleB');
+
+    const RULER_START_MARGIN = 16; // هامش بداية الصفر لوضوح القراءة
+
+    function drawRuler() {
+      if (appState.activeTab !== 'ruler') return;
+      const rect = rulerStage.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      rulerCanvas.width = rect.width * dpr;
+      rulerCanvas.height = rect.height * dpr;
+      rulerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const isDark = appState.darkMode;
+      const isVert = appState.ruler.orientation === 'vertical';
+      const isStart = appState.ruler.edge === 'start';
+      const unitMode = appState.ruler.unitMode;
+      const pxPerMm = appState.pxPerMm;
+
+      // خلفية المسطرة
+      rulerCtx.fillStyle = isDark ? '#020617' : '#ffffff';
+      rulerCtx.fillRect(0, 0, rect.width, rect.height);
+
+      const spanPx = isVert ? rect.height : rect.width;
+      const maxMm = Math.ceil((spanPx - RULER_START_MARGIN) / pxPerMm);
+
+      // رسم تدريجات المليمتر والسنتيمتر
+      if (unitMode === 'both' || unitMode === 'metric') {
+        for (let mm = 0; mm <= maxMm; mm++) {
+          const pos = RULER_START_MARGIN + mm * pxPerMm;
+          if (pos > spanPx) break;
+
+          const isCm = mm % 10 === 0;
+          const isHalfCm = mm % 5 === 0 && !isCm;
+          const tickLen = isCm ? 34 : (isHalfCm ? 23 : 13);
+
+          rulerCtx.beginPath();
+          rulerCtx.strokeStyle = isCm
+            ? (isDark ? '#38bdf8' : '#0f172a')
+            : (isDark ? '#334155' : '#94a3b8');
+          rulerCtx.lineWidth = isCm ? 1.8 : 1;
+
+          if (isVert) {
+            // عمودي: start = الحافة اليمنى، end = الحافة اليسرى
+            const xEdge = isStart ? rect.width : 0;
+            const xEnd = isStart ? rect.width - tickLen : tickLen;
+            rulerCtx.moveTo(xEdge, pos);
+            rulerCtx.lineTo(xEnd, pos);
+          } else {
+            // أفقي: start = الحافة العلوية، end = الحافة السفلية
+            const yEdge = isStart ? 0 : rect.height;
+            const yEnd = isStart ? tickLen : rect.height - tickLen;
+            rulerCtx.moveTo(pos, yEdge);
+            rulerCtx.lineTo(pos, yEnd);
+          }
+          rulerCtx.stroke();
+
+          if (isCm) {
+            const cmVal = (mm / 10).toString();
+            rulerCtx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+            rulerCtx.font = 'bold 13px "Markazi Text", serif';
+            if (isVert) {
+              rulerCtx.textBaseline = 'middle';
+              rulerCtx.textAlign = isStart ? 'right' : 'left';
+              rulerCtx.fillText(cmVal, isStart ? rect.width - tickLen - 6 : tickLen + 6, pos);
+            } else {
+              rulerCtx.textAlign = 'center';
+              rulerCtx.textBaseline = isStart ? 'top' : 'bottom';
+              rulerCtx.fillText(cmVal, pos, isStart ? tickLen + 4 : rect.height - tickLen - 4);
+            }
+          }
+        }
+      }
+
+      // رسم تدريجات البوصة (إنش - 1/16) على الحافة المقابلة
+      if (unitMode === 'both' || unitMode === 'imperial') {
+        const pxPerSixteenth = (pxPerMm * 25.4) / 16;
+        const maxSixteenths = Math.ceil((spanPx - RULER_START_MARGIN) / pxPerSixteenth);
+
+        for (let s = 0; s <= maxSixteenths; s++) {
+          const pos = RULER_START_MARGIN + s * pxPerSixteenth;
+          if (pos > spanPx) break;
+
+          const isInch = s % 16 === 0;
+          const isHalf = s % 8 === 0 && !isInch;
+          const isQuarter = s % 4 === 0 && !isHalf && !isInch;
+          const tickLen = isInch ? 28 : (isHalf ? 20 : (isQuarter ? 15 : 10));
+
+          rulerCtx.beginPath();
+          rulerCtx.strokeStyle = isInch
+            ? (isDark ? '#fbbf24' : '#d97706')
+            : (isDark ? '#1e293b' : '#cbd5e1');
+          rulerCtx.lineWidth = isInch ? 1.6 : 1;
+
+          // إذا كانت الوحدات "إنش فقط"، نرسمها على الحافة المختارة، وإلا فعلى الحافة المقابلة
+          const drawOnOpposite = unitMode === 'both';
+          const effectiveStart = drawOnOpposite ? !isStart : isStart;
+
+          if (isVert) {
+            const xEdge = effectiveStart ? rect.width : 0;
+            const xEnd = effectiveStart ? rect.width - tickLen : tickLen;
+            rulerCtx.moveTo(xEdge, pos);
+            rulerCtx.lineTo(xEnd, pos);
+          } else {
+            const yEdge = effectiveStart ? 0 : rect.height;
+            const yEnd = effectiveStart ? tickLen : rect.height - tickLen;
+            rulerCtx.moveTo(pos, yEdge);
+            rulerCtx.lineTo(pos, yEnd);
+          }
+          rulerCtx.stroke();
+
+          if (isInch) {
+            const inLabel = (s / 16) + '"';
+            rulerCtx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+            rulerCtx.font = 'bold 11px "Markazi Text", serif';
+            if (isVert) {
+              rulerCtx.textBaseline = 'middle';
+              rulerCtx.textAlign = effectiveStart ? 'right' : 'left';
+              rulerCtx.fillText(inLabel, effectiveStart ? rect.width - tickLen - 5 : tickLen + 5, pos);
+            } else {
+              rulerCtx.textAlign = 'center';
+              rulerCtx.textBaseline = effectiveStart ? 'top' : 'bottom';
+              rulerCtx.fillText(inLabel, pos, effectiveStart ? tickLen + 4 : rect.height - tickLen - 4);
+            }
+          }
+        }
+      }
+
+      // تظليل المسافة المحصورة بين المؤشرين أ و ب
+      const pA = RULER_START_MARGIN + appState.ruler.posA_mm * pxPerMm;
+      const pB = RULER_START_MARGIN + appState.ruler.posB_mm * pxPerMm;
+      const minP = Math.min(pA, pB);
+      const distP = Math.abs(pB - pA);
+
+      rulerCtx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.12)' : 'rgba(37, 99, 235, 0.08)';
+      if (isVert) {
+        rulerCtx.fillRect(0, minP, rect.width, distP);
+      } else {
+        rulerCtx.fillRect(minP, 0, distP, rect.height);
+      }
+
+      updateRulerCalipersDOM();
+    }
+
+    function updateRulerCalipersDOM() {
+      const rect = rulerStage.getBoundingClientRect();
+      const isVert = appState.ruler.orientation === 'vertical';
+      const spanPx = isVert ? rect.height : rect.width;
+      const maxMm = Math.max(5, (spanPx - RULER_START_MARGIN - 12) / appState.pxPerMm);
+
+      appState.ruler.posA_mm = Math.max(0, Math.min(maxMm, appState.ruler.posA_mm));
+      appState.ruler.posB_mm = Math.max(0, Math.min(maxMm, appState.ruler.posB_mm));
+
+      const pxA = RULER_START_MARGIN + appState.ruler.posA_mm * appState.pxPerMm;
+      const pxB = RULER_START_MARGIN + appState.ruler.posB_mm * appState.pxPerMm;
+
+      if (isVert) {
+        // خطوط أفقية ومقابض تتحرك للأعلى والأسفل
+        lineA.style.cssText = `top: ${pxA}px; left: 0; right: 0; height: 2px; width: 100%;`;
+        handleA.style.cssText = `top: ${pxA}px; left: 50%; transform: translate(-50%, -50%);`;
+
+        lineB.style.cssText = `top: ${pxB}px; left: 0; right: 0; height: 2px; width: 100%;`;
+        handleB.style.cssText = `top: ${pxB}px; left: 50%; transform: translate(-50%, -50%);`;
+      } else {
+        // خطوط عمودية ومقابض تتحرك لليمين واليسار
+        lineA.style.cssText = `left: ${pxA}px; top: 0; bottom: 0; width: 2px; height: 100%;`;
+        handleA.style.cssText = `left: ${pxA}px; bottom: 28px; transform: translateX(-50%);`;
+
+        lineB.style.cssText = `left: ${pxB}px; top: 0; bottom: 0; width: 2px; height: 100%;`;
+        handleB.style.cssText = `left: ${pxB}px; bottom: 28px; transform: translateX(-50%);`;
+      }
+
+      // حساب القيم المعروضة
+      const diffMm = Math.abs(appState.ruler.posB_mm - appState.ruler.posA_mm);
+      const diffCm = diffMm / 10;
+      const diffIn = diffMm / 25.4;
+
+      document.getElementById('rulerCmVal').textContent = diffCm.toFixed(2);
+      document.getElementById('rulerMmVal').textContent = diffMm.toFixed(1);
+      document.getElementById('rulerInVal').textContent = diffIn.toFixed(2);
+      document.getElementById('rulerFracVal').textContent = formatInchFraction(diffIn);
+    }
+
+    function setActiveCaliper(which) {
+      appState.ruler.activeCaliper = which;
+      const badge = document.getElementById('activeCaliperBadge');
+      if (which === 'A') {
+        badge.textContent = 'المؤشر أ';
+        badge.className = 'text-blue-600 dark:text-blue-400 font-black';
+      } else {
+        badge.textContent = 'المؤشر ب';
+        badge.className = 'text-rose-600 dark:text-rose-400 font-black';
+      }
+    }
+
+    function bindRulerHandleDrag(handleEl, which) {
+      handleEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        appState.ruler.dragging = which;
+        setActiveCaliper(which);
+        handleEl.setPointerCapture(e.pointerId);
+      });
+
+      handleEl.addEventListener('pointermove', (e) => {
+        if (appState.ruler.dragging !== which) return;
+        const rect = rulerStage.getBoundingClientRect();
+        const isVert = appState.ruler.orientation === 'vertical';
+        const rawPx = isVert ? (e.clientY - rect.top) : (e.clientX - rect.left);
+        const newMm = (rawPx - RULER_START_MARGIN) / appState.pxPerMm;
+
+        if (which === 'A') appState.ruler.posA_mm = newMm;
+        else appState.ruler.posB_mm = newMm;
+        drawRuler();
+      });
+
+      const endDrag = (e) => {
+        if (appState.ruler.dragging === which) {
+          appState.ruler.dragging = null;
+          try { handleEl.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      };
+      handleEl.addEventListener('pointerup', endDrag);
+      handleEl.addEventListener('pointercancel', endDrag);
+    }
+
+    bindRulerHandleDrag(handleA, 'A');
+    bindRulerHandleDrag(handleB, 'B');
+
+    // أزرار الضبط الدقيق (+/- 0.1 مم)
+    document.getElementById('fineMinusBtn').addEventListener('click', () => {
+      if (appState.ruler.activeCaliper === 'A') appState.ruler.posA_mm -= 0.1;
+      else appState.ruler.posB_mm -= 0.1;
+      drawRuler();
+    });
+
+    document.getElementById('finePlusBtn').addEventListener('click', () => {
+      if (appState.ruler.activeCaliper === 'A') appState.ruler.posA_mm += 0.1;
+      else appState.ruler.posB_mm += 0.1;
+      drawRuler();
+    });
+
+    // زر التبديل بين الوحدات (سم + إنش / سم ومم فقط / إنش فقط)
+    document.getElementById('cycleUnitsBtn').addEventListener('click', (e) => {
+      const modes = ['both', 'metric', 'imperial'];
+      const labels = { both: 'سم + إنش', metric: 'سم / مم', imperial: 'إنش فقط' };
+      const next = modes[(modes.indexOf(appState.ruler.unitMode) + 1) % modes.length];
+      appState.ruler.unitMode = next;
+      e.target.textContent = labels[next];
+      drawRuler();
+    });
+
+    // زر عكس جهة المسطرة (يمين/يسار أو أعلى/أسفل)
+    document.getElementById('flipEdgeBtn').addEventListener('click', () => {
+      appState.ruler.edge = appState.ruler.edge === 'start' ? 'end' : 'start';
+      drawRuler();
+    });
+
+    // زر التبديل بين المسطرة العمودية والأفقية
+    document.getElementById('toggleOrientBtn').addEventListener('click', () => {
+      appState.ruler.orientation = appState.ruler.orientation === 'vertical' ? 'horizontal' : 'vertical';
+      drawRuler();
+    });
+
+    // زر تصفير المؤشر أ إلى الصفر (0)
+    document.getElementById('zeroRulerBtn').addEventListener('click', () => {
+      appState.ruler.posA_mm = 0;
+      appState.ruler.posB_mm = 30;
+      setActiveCaliper('B');
+      drawRuler();
+      showToast('تم تصفير نقطة البداية (أ) إلى 0.0 مم');
+    });
+
+    // زر نسخ نتيجة مسطرة الشاشة
+    document.getElementById('copyRulerBtn').addEventListener('click', () => {
+      const cm = document.getElementById('rulerCmVal').textContent;
+      const mm = document.getElementById('rulerMmVal').textContent;
+      const inch = document.getElementById('rulerInVal').textContent;
+      copyToClipboard(`${cm} سم (${mm} مم | ${inch} إنش)`);
+    });
+
+
+    // ==========================================================================
+    // 4. منطق نظام المعايرة الدقيقة للشاشة (Calibration)
+    // ==========================================================================
+    const calibPresetSelect = document.getElementById('calibPresetSelect');
+    const calibVisualFrame = document.getElementById('calibVisualFrame');
+    const calibRangeSlider = document.getElementById('calibRangeSlider');
+
+    function updateCalibrationPreview() {
+      const preset = calibPresetSelect.value;
+      const ppmm = appState.calib.tempPxPerMm;
+      const ppi = Math.round(ppmm * 25.4);
+
+      let widthMm = 85.6;
+      let heightMm = 53.98;
+      let title = '85.60 × 53.98 مم';
+      let isCircle = false;
+
+      if (preset === 'coin') {
+        widthMm = 24.0;
+        heightMm = 24.0;
+        title = 'قطر 24.0 مم';
+        isCircle = true;
+      } else if (preset === 'ruler50') {
+        widthMm = 50.0;
+        heightMm = 18.0;
+        title = 'طول 50.0 مم (5 سم)';
+      }
+
+      calibVisualFrame.style.width = `${widthMm * ppmm}px`;
+      calibVisualFrame.style.height = `${heightMm * ppmm}px`;
+      calibVisualFrame.style.borderRadius = isCircle ? '9999px' : '12px';
+
+      document.getElementById('calibFrameTitle').textContent = title;
+      document.getElementById('calibFrameSubtitle').textContent = `${ppmm.toFixed(2)} px/mm (${ppi} CSS PPI)`;
+      document.getElementById('calibRatioReadout').textContent = `${ppmm.toFixed(3)} px/mm`;
+    }
+
+    calibPresetSelect.addEventListener('change', updateCalibrationPreview);
+
+    calibRangeSlider.addEventListener('input', (e) => {
+      appState.calib.tempPxPerMm = parseFloat(e.target.value);
+      updateCalibrationPreview();
+    });
+
+    document.getElementById('calibStepDownBtn').addEventListener('click', () => {
+      appState.calib.tempPxPerMm = Math.max(2.2, appState.calib.tempPxPerMm - 0.015);
+      calibRangeSlider.value = appState.calib.tempPxPerMm;
+      updateCalibrationPreview();
+    });
+
+    document.getElementById('calibStepUpBtn').addEventListener('click', () => {
+      appState.calib.tempPxPerMm = Math.min(7.5, appState.calib.tempPxPerMm + 0.015);
+      calibRangeSlider.value = appState.calib.tempPxPerMm;
+      updateCalibrationPreview();
+    });
+
+    document.getElementById('saveCalibrationBtn').addEventListener('click', () => {
+      appState.pxPerMm = appState.calib.tempPxPerMm;
+      appState.isCalibrated = true;
+      localStorage.setItem(STORAGE_KEY_PPMM, appState.pxPerMm.toString());
+      updateCalibHeaderStatus();
+      showToast('تم حفظ المعايرة الدقيقة وتطبيقها على المسطرة!');
+      switchTab('ruler');
+    });
+
+    document.getElementById('resetCalibrationBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY_PPMM);
+      appState.pxPerMm = DEFAULT_PX_PER_MM;
+      appState.calib.tempPxPerMm = DEFAULT_PX_PER_MM;
+      appState.isCalibrated = false;
+      calibRangeSlider.value = DEFAULT_PX_PER_MM;
+      updateCalibrationPreview();
+      updateCalibHeaderStatus();
+      showToast('تمت استعادة المعايرة الافتراضية');
+    });
+
+
+    // ==========================================================================
+    // 5. منطق القياس بالكاميرا والصور (Camera & Photo Measure + Loupe)
+    // ==========================================================================
+    const cameraStage = document.getElementById('cameraStage');
+    const cameraVideo = document.getElementById('cameraVideo');
+    const frozenCanvas = document.getElementById('frozenCanvas');
+    const frozenCtx = frozenCanvas.getContext('2d');
+    const camOverlayCanvas = document.getElementById('cameraOverlayCanvas');
+    const camOverlayCtx = camOverlayCanvas.getContext('2d');
+    const cameraEmptyState = document.getElementById('cameraEmptyState');
+
+    function initCameraView() {
+      resizeCameraCanvases();
+      if (!appState.camera.hasMedia && !appState.camera.stream) {
+        startCameraStream();
+      }
+      startCameraLoop();
+    }
+
+    async function startCameraStream() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('getUserMedia غير مدعوم');
+        }
+        // إيقاف أي بث سابق قبل فتح الكاميرا الجديدة
+        if (appState.camera.stream) {
+          appState.camera.stream.getTracks().forEach(track => track.stop());
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: appState.camera.facingMode },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        });
+
+        appState.camera.stream = stream;
+        appState.camera.hasMedia = true;
+        appState.camera.isFrozen = false;
+        appState.camera.uploadedImage = null;
+
+        cameraVideo.srcObject = stream;
+        cameraVideo.classList.remove('hidden');
+        frozenCanvas.classList.add('hidden');
+        cameraEmptyState.classList.add('hidden');
+        updateFreezeUI();
+      } catch (err) {
+        console.warn('Camera access unavailable:', err);
+        cameraEmptyState.classList.remove('hidden');
+        document.getElementById('cameraFallbackMsg').textContent =
+          'تعذر الوصول المباشر للكاميرا (ربما بسبب صلاحيات المتصفح أو عدم وجود كاميرا). يمكنك تشغيلها أو رفع صورة من جهازك للقياس عليها بدقة.';
+      }
+    }
+
+    document.getElementById('btnStartCamera').addEventListener('click', startCameraStream);
+
+    // التبديل بين الكاميرا الخلفية والأمامية
+    document.getElementById('btnFlipCamera').addEventListener('click', () => {
+      appState.camera.facingMode = appState.camera.facingMode === 'environment' ? 'user' : 'environment';
+      startCameraStream();
+      showToast(appState.camera.facingMode === 'environment' ? 'تم التحويل للكاميرا الخلفية' : 'تم التحويل للكاميرا الأمامية');
+    });
+
+    // رفع صورة من الجهاز
+    function onImageFileSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          if (appState.camera.stream) {
+            appState.camera.stream.getTracks().forEach(t => t.stop());
+            appState.camera.stream = null;
+          }
+          appState.camera.uploadedImage = img;
+          appState.camera.hasMedia = true;
+          appState.camera.isFrozen = true;
+
+          cameraVideo.classList.add('hidden');
+          frozenCanvas.classList.remove('hidden');
+          cameraEmptyState.classList.add('hidden');
+
+          renderFrozenFrame();
+          updateFreezeUI();
+          showToast('تم تحميل الصورة — اسحب الخط الأزرق على المرجع والأخضر على الهدف');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('fileInputMain').addEventListener('change', onImageFileSelected);
+    document.getElementById('fileInputToolbar').addEventListener('change', onImageFileSelected);
+
+    function renderFrozenFrame() {
+      const rect = cameraStage.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      frozenCanvas.width = rect.width * dpr;
+      frozenCanvas.height = rect.height * dpr;
+      frozenCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      frozenCtx.fillStyle = '#000000';
+      frozenCtx.fillRect(0, 0, rect.width, rect.height);
+
+      const src = appState.camera.uploadedImage || (cameraVideo.readyState >= 2 ? cameraVideo : null);
+      if (!src) return;
+
+      const sW = appState.camera.uploadedImage ? appState.camera.uploadedImage.width : cameraVideo.videoWidth;
+      const sH = appState.camera.uploadedImage ? appState.camera.uploadedImage.height : cameraVideo.videoHeight;
+      if (!sW || !sH) return;
+
+      const scale = Math.min(rect.width / sW, rect.height / sH);
+      const dW = sW * scale;
+      const dH = sH * scale;
+      const offX = (rect.width - dW) / 2;
+      const offY = (rect.height - dH) / 2;
+
+      frozenCtx.drawImage(src, offX, offY, dW, dH);
+    }
+
+    function updateFreezeUI() {
+      const btn = document.getElementById('btnFreezeCam');
+      const label = document.getElementById('freezeBtnLabel');
+      if (appState.camera.isFrozen) {
+        label.textContent = appState.camera.uploadedImage ? 'فتح الكاميرا الحية' : 'استئناف البث الحي';
+        btn.className = 'btn-press flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-md';
+      } else {
+        label.textContent = 'تثبيت الصورة / التقاط';
+        btn.className = 'btn-press flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-md';
+      }
+    }
+
+    document.getElementById('btnFreezeCam').addEventListener('click', () => {
+      if (appState.camera.uploadedImage || !appState.camera.stream) {
+        startCameraStream();
+        return;
+      }
+      appState.camera.isFrozen = !appState.camera.isFrozen;
+      if (appState.camera.isFrozen) {
+        renderFrozenFrame();
+        frozenCanvas.classList.remove('hidden');
+        cameraVideo.classList.add('hidden');
+        showToast('تم تثبيت الإطار — اضبط النقاط بدقة دون اهتزاز');
+      } else {
+        frozenCanvas.classList.add('hidden');
+        cameraVideo.classList.remove('hidden');
+      }
+      updateFreezeUI();
+    });
+
+    // اختيار مقاس المرجع القياسي بالمليمتر
+    const camRefSelect = document.getElementById('camRefSelect');
+    const camCustomRefBox = document.getElementById('camCustomRefBox');
+    const camCustomRefMm = document.getElementById('camCustomRefMm');
+
+    camRefSelect.addEventListener('change', (e) => {
+      if (e.target.value === 'custom') {
+        camCustomRefBox.classList.remove('hidden');
+        appState.camera.refMm = parseFloat(camCustomRefMm.value) || 100;
+      } else {
+        camCustomRefBox.classList.add('hidden');
+        appState.camera.refMm = parseFloat(e.target.value);
+      }
+      computeCameraMeasurement();
+    });
+
+    camCustomRefMm.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      if (val > 0) {
+        appState.camera.refMm = val;
+        computeCameraMeasurement();
+      }
+    });
+
+    // زر مسح / إعادة ضبط مواقع النقاط
+    document.getElementById('btnResetCamPoints').addEventListener('click', () => {
+      appState.camera.points = {
+        ref1: { x: 0.25, y: 0.35 },
+        ref2: { x: 0.75, y: 0.35 },
+        tgt1: { x: 0.25, y: 0.65 },
+        tgt2: { x: 0.75, y: 0.65 }
+      };
+      computeCameraMeasurement();
+      showToast('تمت إعادة ضبط مواقع نقاط القياس');
+    });
+
+    // زر نسخ وتصدير نتيجة القياس بالكاميرا
+    document.getElementById('exportCamResultBtn').addEventListener('click', () => {
+      const cm = document.getElementById('camResCm').textContent;
+      if (cm === '--') return;
+      const mm = document.getElementById('camResMm').textContent;
+      const inch = document.getElementById('camResIn').textContent;
+      copyToClipboard(`نتيجة القياس بالكاميرا: ${cm} سم (${mm} مم | ${inch})`);
+    });
+
+    function resizeCameraCanvases() {
+      const rect = cameraStage.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      camOverlayCanvas.width = rect.width * dpr;
+      camOverlayCanvas.height = rect.height * dpr;
+      camOverlayCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (appState.camera.isFrozen) {
+        renderFrozenFrame();
+      }
+    }
+
+    function computeCameraMeasurement() {
+      const rect = cameraStage.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return 0;
+
+      const p = appState.camera.points;
+      const refPx = Math.hypot(
+        (p.ref2.x - p.ref1.x) * rect.width,
+        (p.ref2.y - p.ref1.y) * rect.height
+      );
+      const tgtPx = Math.hypot(
+        (p.tgt2.x - p.tgt1.x) * rect.width,
+        (p.tgt2.y - p.tgt1.y) * rect.height
+      );
+
+      if (refPx < 5) {
+        document.getElementById('camResCm').textContent = '--';
+        document.getElementById('camResMm').textContent = '--';
+        document.getElementById('camResIn').textContent = '-- in';
+        return 0;
+      }
+
+      const targetMm = (tgtPx / refPx) * appState.camera.refMm;
+      const targetCm = targetMm / 10;
+      const targetIn = targetMm / 25.4;
+
+      document.getElementById('camResCm').textContent = targetCm.toFixed(2);
+      document.getElementById('camResMm').textContent = targetMm.toFixed(1);
+      document.getElementById('camResIn').textContent = `${targetIn.toFixed(2)} in`;
+
+      return targetMm;
+    }
+
+    function drawCameraOverlay() {
+      if (appState.activeTab !== 'camera') return;
+      const rect = cameraStage.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      camOverlayCtx.clearRect(0, 0, rect.width, rect.height);
+
+      const p = appState.camera.points;
+      const pts = {
+        ref1: { x: p.ref1.x * rect.width, y: p.ref1.y * rect.height, label: 'م1', color: '#38bdf8' },
+        ref2: { x: p.ref2.x * rect.width, y: p.ref2.y * rect.height, label: 'م2', color: '#38bdf8' },
+        tgt1: { x: p.tgt1.x * rect.width, y: p.tgt1.y * rect.height, label: 'ن1', color: '#10b981' },
+        tgt2: { x: p.tgt2.x * rect.width, y: p.tgt2.y * rect.height, label: 'ن2', color: '#10b981' }
+      };
+
+      const targetMm = computeCameraMeasurement();
+
+      // رسم خط المرجع الأزرق
+      drawLineWithBadge(pts.ref1, pts.ref2, '#38bdf8', `مرجع: ${appState.camera.refMm} مم`);
+
+      // رسم خط الهدف الأخضر
+      drawLineWithBadge(
+        pts.tgt1,
+        pts.tgt2,
+        '#10b981',
+        targetMm > 0 ? `${(targetMm / 10).toFixed(2)} سم (${targetMm.toFixed(1)} مم)` : 'الهدف'
+      );
+
+      // رسم المقابض اللمسية الدائرية
+      Object.entries(pts).forEach(([key, pt]) => {
+        const isDragging = appState.camera.draggingPoint === key;
+        camOverlayCtx.beginPath();
+        camOverlayCtx.arc(pt.x, pt.y, isDragging ? 24 : 18, 0, Math.PI * 2);
+        camOverlayCtx.fillStyle = isDragging ? 'rgba(255,255,255,0.35)' : 'rgba(15,23,42,0.55)';
+        camOverlayCtx.fill();
+        camOverlayCtx.lineWidth = 2.5;
+        camOverlayCtx.strokeStyle = pt.color;
+        camOverlayCtx.stroke();
+
+        // نقطة مركز التصويب
+        camOverlayCtx.beginPath();
+        camOverlayCtx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+        camOverlayCtx.fillStyle = '#ffffff';
+        camOverlayCtx.fill();
+
+        // اسم النقطة
+        camOverlayCtx.font = 'bold 11px "Markazi Text", serif';
+        camOverlayCtx.fillStyle = '#ffffff';
+        camOverlayCtx.textAlign = 'center';
+        camOverlayCtx.fillText(pt.label, pt.x, pt.y - 23);
+      });
+
+      // رسم العدسة المكبرة العائمة (Loupe) عند سحب أي نقطة
+      if (appState.camera.draggingPoint) {
+        const activePt = pts[appState.camera.draggingPoint];
+        drawMagnifierLoupe(activePt.x, activePt.y, activePt.color, rect);
+      }
+    }
+
+    function drawLineWithBadge(p1, p2, color, text) {
+      camOverlayCtx.beginPath();
+      camOverlayCtx.moveTo(p1.x, p1.y);
+      camOverlayCtx.lineTo(p2.x, p2.y);
+      camOverlayCtx.strokeStyle = 'rgba(0,0,0,0.75)';
+      camOverlayCtx.lineWidth = 5;
+      camOverlayCtx.stroke();
+
+      camOverlayCtx.beginPath();
+      camOverlayCtx.moveTo(p1.x, p1.y);
+      camOverlayCtx.lineTo(p2.x, p2.y);
+      camOverlayCtx.strokeStyle = color;
+      camOverlayCtx.lineWidth = 2.5;
+      camOverlayCtx.stroke();
+
+      const midX = (p1.x + p2.x) / 2;
+      const midY = (p1.y + p2.y) / 2;
+
+      camOverlayCtx.font = 'bold 12px "Markazi Text", serif';
+      const w = camOverlayCtx.measureText(text).width + 18;
+      const h = 24;
+
+      camOverlayCtx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      camOverlayCtx.beginPath();
+      camOverlayCtx.roundRect(midX - w / 2, midY - h / 2, w, h, 8);
+      camOverlayCtx.fill();
+      camOverlayCtx.lineWidth = 1.5;
+      camOverlayCtx.strokeStyle = color;
+      camOverlayCtx.stroke();
+
+      camOverlayCtx.fillStyle = '#ffffff';
+      camOverlayCtx.textAlign = 'center';
+      camOverlayCtx.textBaseline = 'middle';
+      camOverlayCtx.fillText(text, midX, midY);
+    }
+
+    function drawMagnifierLoupe(tx, ty, borderColor, stageRect) {
+      const radius = 54;
+      const zoom = 2.5;
+      let lx = tx;
+      let ly = ty - 95;
+      if (ly - radius < 10) ly = ty + 95;
+      lx = Math.max(radius + 10, Math.min(stageRect.width - radius - 10, lx));
+
+      camOverlayCtx.save();
+      camOverlayCtx.beginPath();
+      camOverlayCtx.arc(lx, ly, radius, 0, Math.PI * 2);
+      camOverlayCtx.clip();
+
+      camOverlayCtx.fillStyle = '#000';
+      camOverlayCtx.fillRect(lx - radius, ly - radius, radius * 2, radius * 2);
+
+      if (appState.camera.isFrozen) {
+        const dpr = window.devicePixelRatio || 1;
+        const sampleSize = (radius * 2 / zoom) * dpr;
+        camOverlayCtx.drawImage(
+          frozenCanvas,
+          tx * dpr - sampleSize / 2,
+          ty * dpr - sampleSize / 2,
+          sampleSize,
+          sampleSize,
+          lx - radius,
+          ly - radius,
+          radius * 2,
+          radius * 2
+        );
+      } else if (cameraVideo.readyState >= 2) {
+        const vW = cameraVideo.videoWidth;
+        const vH = cameraVideo.videoHeight;
+        if (vW && vH) {
+          const scale = Math.min(stageRect.width / vW, stageRect.height / vH);
+          const offX = (stageRect.width - vW * scale) / 2;
+          const offY = (stageRect.height - vH * scale) / 2;
+          const vx = (tx - offX) / scale;
+          const vy = (ty - offY) / scale;
+          const sampleW = (radius * 2) / (zoom * scale);
+
+          camOverlayCtx.drawImage(
+            cameraVideo,
+            vx - sampleW / 2,
+            vy - sampleW / 2,
+            sampleW,
+            sampleW,
+            lx - radius,
+            ly - radius,
+            radius * 2,
+            radius * 2
+          );
+        }
+      }
+
+      // علامة تصويب دقيقة داخل العدسة المكبرة
+      camOverlayCtx.strokeStyle = borderColor;
+      camOverlayCtx.lineWidth = 1.5;
+      camOverlayCtx.beginPath();
+      camOverlayCtx.moveTo(lx - 15, ly);
+      camOverlayCtx.lineTo(lx + 15, ly);
+      camOverlayCtx.moveTo(lx, ly - 15);
+      camOverlayCtx.lineTo(lx, ly + 15);
+      camOverlayCtx.stroke();
+
+      camOverlayCtx.restore();
+
+      camOverlayCtx.beginPath();
+      camOverlayCtx.arc(lx, ly, radius, 0, Math.PI * 2);
+      camOverlayCtx.lineWidth = 3.5;
+      camOverlayCtx.strokeStyle = borderColor;
+      camOverlayCtx.stroke();
+    }
+
+    function startCameraLoop() {
+      cancelAnimationFrame(appState.camera.rafId);
+      function tick() {
+        if (appState.activeTab === 'camera') {
+          drawCameraOverlay();
+          appState.camera.rafId = requestAnimationFrame(tick);
+        }
+      }
+      tick();
+    }
+
+    camOverlayCanvas.addEventListener('pointerdown', (e) => {
+      const rect = cameraStage.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      let hitKey = null;
+      let minDist = 42;
+      Object.entries(appState.camera.points).forEach(([key, pt]) => {
+        const d = Math.hypot(x - pt.x * rect.width, y - pt.y * rect.height);
+        if (d < minDist) {
+          minDist = d;
+          hitKey = key;
+        }
+      });
+
+      if (hitKey) {
+        e.preventDefault();
+        appState.camera.draggingPoint = hitKey;
+        camOverlayCanvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    camOverlayCanvas.addEventListener('pointermove', (e) => {
+      if (!appState.camera.draggingPoint) return;
+      const rect = cameraStage.getBoundingClientRect();
+      const nx = Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0.02, Math.min(0.98, (e.clientY - rect.top) / rect.height));
+      appState.camera.points[appState.camera.draggingPoint] = { x: nx, y: ny };
+      computeCameraMeasurement();
+    });
+
+    const endCamDrag = (e) => {
+      if (appState.camera.draggingPoint) {
+        appState.camera.draggingPoint = null;
+        try { camOverlayCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    };
+    camOverlayCanvas.addEventListener('pointerup', endCamDrag);
+    camOverlayCanvas.addEventListener('pointercancel', endCamDrag);
+
+
+    // --- 6. التهيئة الأولية والاستجابة لتغيير حجم الشاشة ---
+    window.addEventListener('resize', () => {
+      if (appState.activeTab === 'ruler') drawRuler();
+      else if (appState.activeTab === 'camera') resizeCameraCanvases();
+    });
+
+    window.addEventListener('load', () => {
+      applyTheme();
+      updateCalibHeaderStatus();
+      drawRuler();
+    });
+  </script>
+</body>
+</html>
