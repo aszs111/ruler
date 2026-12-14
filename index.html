@@ -132,20 +132,25 @@
       </div>
 
       <!-- التبويبات الرئيسية الثلاثة -->
-      <nav class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
+      <nav class="grid grid-cols-4 gap-1.5 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
         <button id="tabBtnRuler" data-tab="ruler" class="main-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs transition-all">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 2v20"/><path d="M16 6h-4"/><path d="M16 10h-2"/><path d="M16 14h-4"/><path d="M16 18h-2"/></svg>
-          <span>مسطرة الشاشة</span>
+          <span>المسطرة</span>
         </button>
 
         <button id="tabBtnCalib" data-tab="calib" class="main-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>معايرة الشاشة</span>
+          <span>المعايرة</span>
         </button>
 
         <button id="tabBtnCamera" data-tab="camera" class="main-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-          <span>القياس بالكاميرا</span>
+          <span>الكاميرا</span>
+        </button>
+
+        <button id="tabBtnAr" data-tab="ar" class="main-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M12 22V12"/><path d="m3 7 9 5 9-5"/></svg>
+          <span>قياس AR</span>
         </button>
       </nav>
     </div>
@@ -428,6 +433,66 @@
       </div>
     </section>
 
+
+    <!-- ======================================================================
+         التبويب الرابع: القياس بالواقع المعزّز (AR Measure - WebXR)
+         ====================================================================== -->
+    <section id="viewAr" class="hidden flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-950 p-3 sm:p-5">
+      <div class="max-w-xl mx-auto space-y-4 pb-8">
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center mb-3 shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M12 22V12"/><path d="m3 7 9 5 9-5"/></svg>
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-900 dark:text-white mb-1">القياس بالواقع المعزّز</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+            ضع نقطة، ثم تحرّك بالجوال إلى النقطة التالية وضع أخرى؛ فيحسب المسافة الحقيقية بينهما دون حاجة لجسم مرجعي — حتى لو كانت أطول من مجال الكاميرا (طول جدار، عرض باب…).
+          </p>
+          <div id="arSupportBox" class="text-sm font-bold rounded-xl px-3 py-2 mb-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">جارٍ التحقق من دعم جهازك…</div>
+          <button id="btnStartAr" disabled class="btn-press w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>ابدأ القياس</span>
+          </button>
+        </div>
+
+        <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/80 rounded-2xl p-3.5 text-sm text-blue-950 dark:text-blue-200 leading-relaxed">
+          <strong class="block font-extrabold text-blue-700 dark:text-blue-300 mb-1">طريقة الاستخدام</strong>
+          ١. بعد البدء حرّك الجوال ببطء يميناً ويساراً حتى تظهر الدائرة البيضاء على السطح.<br>
+          ٢. وجّه الدائرة إلى النقطة الأولى واضغط <strong>«+ نقطة»</strong>.<br>
+          ٣. تحرّك إلى النقطة الثانية واضغط «+ نقطة» مرة أخرى؛ تظهر المسافة فوراً.<br>
+          ٤. تابع لقياس أطوال متصلة، أو اضغط <strong>«قياس جديد»</strong> لبدء خط منفصل.<br>
+          <span class="text-xs text-blue-700/80 dark:text-blue-300/80">للدقة: إضاءة جيدة، وأسطح فيها تفاصيل (لا حائط أبيض أملس)، وحركة هادئة.</span>
+        </div>
+
+        <!-- نتائج آخر جلسة قياس -->
+        <div id="arResultsCard" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-extrabold text-slate-900 dark:text-white">نتائج آخر قياس</h3>
+            <button id="btnCopyArResults" class="text-blue-600 dark:text-blue-400 text-sm font-extrabold">نسخ</button>
+          </div>
+          <ol id="arResultsList" class="space-y-1 text-sm font-bold text-slate-700 dark:text-slate-200"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- واجهة القياس العائمة أثناء جلسة الواقع المعزّز (DOM Overlay) -->
+    <div id="arOverlay" class="hidden fixed inset-0 z-[60] pointer-events-none" style="font-family: 'Markazi Text', serif;">
+      <div class="ar-ui pointer-events-auto absolute top-3 left-1/2 -translate-x-1/2 w-[88%] max-w-sm bg-black/70 backdrop-blur-md text-white rounded-3xl px-4 py-3 text-center border border-white/15">
+        <div id="arHint" class="text-sm font-bold text-sky-300 mb-0.5">حرّك الجوال ببطء حتى تظهر الدائرة</div>
+        <div class="flex items-baseline justify-center gap-2">
+          <span id="arLiveVal" class="text-4xl font-black">--</span>
+        </div>
+        <div id="arTotalVal" class="text-sm font-bold text-amber-300"></div>
+      </div>
+      <div class="ar-ui pointer-events-auto absolute bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-md flex items-center justify-between gap-2">
+        <button id="arBtnUndo" class="flex-1 py-3 rounded-2xl bg-black/70 text-white font-extrabold text-sm border border-white/20">تراجع</button>
+        <button id="arBtnAdd" class="flex-[1.6] py-4 rounded-2xl bg-blue-600 text-white font-black text-lg shadow-lg border-2 border-white">+ نقطة</button>
+        <button id="arBtnNew" class="flex-1 py-3 rounded-2xl bg-black/70 text-white font-extrabold text-sm border border-white/20">قياس جديد</button>
+      </div>
+      <button id="arBtnExit" class="ar-ui pointer-events-auto absolute top-3 left-3 w-10 h-10 rounded-full bg-black/70 text-white text-xl font-black border border-white/20 flex items-center justify-center" title="إنهاء">✕</button>
+      <button id="arBtnClear" class="ar-ui pointer-events-auto absolute top-3 right-3 px-3 h-10 rounded-full bg-black/70 text-rose-300 text-sm font-extrabold border border-white/20" title="مسح الكل">مسح</button>
+    </div>
+
   </main>
 
   <!-- إشعار عائم للتنبيهات ونسخ النتائج -->
@@ -575,7 +640,8 @@
     const views = {
       ruler: document.getElementById('viewRuler'),
       calib: document.getElementById('viewCalib'),
-      camera: document.getElementById('viewCamera')
+      camera: document.getElementById('viewCamera'),
+      ar: document.getElementById('viewAr')
     };
 
     function switchTab(tabName) {
@@ -593,7 +659,7 @@
       Object.entries(views).forEach(([key, el]) => {
         if (key === tabName) {
           el.classList.remove('hidden');
-          if (key !== 'calib') el.classList.add('flex');
+          if (key !== 'calib' && key !== 'ar') el.classList.add('flex');
         } else {
           el.classList.add('hidden');
           el.classList.remove('flex');
@@ -1521,5 +1587,278 @@
       drawRuler();
     });
   </script>
+
+  <!-- ==========================================================================
+       8. القياس بالواقع المعزّز (WebXR + ARCore) باستخدام three.js
+       ========================================================================== -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+
+    const supportBox = document.getElementById('arSupportBox');
+    const btnStart = document.getElementById('btnStartAr');
+    const overlay = document.getElementById('arOverlay');
+    const liveEl = document.getElementById('arLiveVal');
+    const totalEl = document.getElementById('arTotalVal');
+    const hintEl = document.getElementById('arHint');
+
+    function fmt(m) {
+      const cm = m * 100;
+      return cm >= 100 ? `${(cm / 100).toFixed(2)} م` : `${cm.toFixed(1)} سم`;
+    }
+
+    // --- التحقق من دعم الجهاز ---
+    async function checkSupport() {
+      let ok = false;
+      try {
+        ok = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-ar'));
+      } catch (_) { ok = false; }
+      if (ok) {
+        supportBox.className = 'text-sm font-bold rounded-xl px-3 py-2 mb-3 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300';
+        supportBox.textContent = 'جهازك يدعم القياس بالواقع المعزّز ✓';
+        btnStart.disabled = false;
+      } else {
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        supportBox.className = 'text-sm font-bold rounded-xl px-3 py-2 mb-3 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 leading-relaxed';
+        supportBox.textContent = isIOS
+          ? 'هذه الميزة لا تعمل على آيفون من المتصفح (Safari لا يدعم WebXR). استخدم تبويب «الكاميرا» مع جسم مرجعي.'
+          : 'جهازك أو متصفحك لا يدعم هذه الميزة. افتح التطبيق في Chrome على أندرويد، وتأكد من تثبيت «خدمات Google Play للواقع المعزّز» (ARCore) من متجر Play.';
+      }
+    }
+    checkSupport();
+
+    // --- حالة الجلسة ---
+    let renderer, scene, camera, session, refSpace, hitSource;
+    let reticle, liveLine;
+    let chains = [[]];       // كل سلسلة: [{pos, mesh}]
+    let segments = [];       // [{chain, line, label, dist}]
+    let reticleVisible = false;
+
+    function makeLabel(text) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 160;
+      const g = c.getContext('2d');
+      g.fillStyle = 'rgba(15,23,42,0.88)';
+      g.beginPath(); g.roundRect(8, 8, 496, 144, 56); g.fill();
+      g.lineWidth = 8; g.strokeStyle = '#38bdf8'; g.stroke();
+      g.fillStyle = '#ffffff';
+      g.font = 'bold 96px "Markazi Text", serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.direction = 'rtl';
+      g.fillText(text, 256, 84);
+      const tex = new THREE.CanvasTexture(c);
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+      spr.renderOrder = 10;
+      spr.scale.set(0.12, 0.0375, 1);
+      return spr;
+    }
+
+    function makeLine(a, b, color) {
+      const geo = new THREE.BufferGeometry().setFromPoints([a.clone(), b.clone()]);
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true }));
+      line.renderOrder = 5;
+      return line;
+    }
+
+    function currentChain() { return chains[chains.length - 1]; }
+
+    function totalOfChain(ch) {
+      let t = 0;
+      for (let i = 1; i < ch.length; i++) t += ch[i].pos.distanceTo(ch[i - 1].pos);
+      return t;
+    }
+
+    function updateTotal() {
+      const ch = currentChain();
+      totalEl.textContent = ch.length > 2 ? `مجموع الخط الحالي: ${fmt(totalOfChain(ch))}` : '';
+    }
+
+    function addPoint() {
+      if (!reticleVisible) { hintEl.textContent = 'لم يُعثر على سطح بعد — حرّك الجوال ببطء'; return; }
+      const pos = new THREE.Vector3().setFromMatrixPosition(reticle.matrix);
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.006, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      mesh.position.copy(pos);
+      scene.add(mesh);
+      const ch = currentChain();
+      ch.push({ pos, mesh });
+      if (ch.length > 1) {
+        const prev = ch[ch.length - 2].pos;
+        const dist = prev.distanceTo(pos);
+        const line = makeLine(prev, pos, 0xffffff);
+        const label = makeLabel(fmt(dist));
+        label.position.copy(prev).add(pos).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.02, 0));
+        scene.add(line); scene.add(label);
+        segments.push({ chain: chains.length - 1, line, label, dist });
+      }
+      if (navigator.vibrate) navigator.vibrate(15);
+      updateTotal();
+    }
+
+    function disposeObj(o) {
+      scene.remove(o);
+      o.geometry && o.geometry.dispose();
+      if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); }
+    }
+
+    function undo() {
+      let ch = currentChain();
+      if (ch.length === 0 && chains.length > 1) { chains.pop(); ch = currentChain(); }
+      const p = ch.pop();
+      if (!p) return;
+      disposeObj(p.mesh);
+      if (ch.length > 0) {
+        const s = segments.pop();
+        if (s) { disposeObj(s.line); disposeObj(s.label); }
+      }
+      updateTotal();
+    }
+
+    function clearAll() {
+      chains.flat().forEach(p => disposeObj(p.mesh));
+      segments.forEach(s => { disposeObj(s.line); disposeObj(s.label); });
+      chains = [[]]; segments = [];
+      updateTotal();
+    }
+
+    function newChain() {
+      if (currentChain().length > 0) chains.push([]);
+      updateTotal();
+      hintEl.textContent = 'قياس جديد — ضع النقطة الأولى';
+    }
+
+    // منع تحويل اللمس على الأزرار إلى نقرة داخل المشهد
+    overlay.addEventListener('beforexrselect', (e) => {
+      if (e.target.closest && e.target.closest('.ar-ui')) e.preventDefault();
+    });
+    document.getElementById('arBtnAdd').addEventListener('click', addPoint);
+    document.getElementById('arBtnUndo').addEventListener('click', undo);
+    document.getElementById('arBtnNew').addEventListener('click', newChain);
+    document.getElementById('arBtnClear').addEventListener('click', clearAll);
+    document.getElementById('arBtnExit').addEventListener('click', () => session && session.end());
+
+    function initThree() {
+      if (renderer) return;
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.xr.enabled = true;
+      renderer.domElement.style.display = 'none';
+      document.body.appendChild(renderer.domElement);
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 40);
+
+      // دائرة التصويب على السطح
+      const ring = new THREE.RingGeometry(0.018, 0.024, 40).rotateX(-Math.PI / 2);
+      const dot = new THREE.CircleGeometry(0.004, 20).rotateX(-Math.PI / 2);
+      reticle = new THREE.Group();
+      reticle.add(new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0xffffff })));
+      reticle.add(new THREE.Mesh(dot, new THREE.MeshBasicMaterial({ color: 0x38bdf8 })));
+      reticle.matrixAutoUpdate = false;
+      reticle.visible = false;
+      scene.add(reticle);
+
+      // الخط الحي من آخر نقطة إلى دائرة التصويب
+      liveLine = makeLine(new THREE.Vector3(), new THREE.Vector3(), 0x38bdf8);
+      liveLine.visible = false;
+      scene.add(liveLine);
+    }
+
+    function onFrame(t, frame) {
+      if (!frame) return;
+      const results = hitSource ? frame.getHitTestResults(hitSource) : [];
+      if (results.length) {
+        const pose = results[0].getPose(refSpace);
+        reticle.visible = reticleVisible = true;
+        reticle.matrix.fromArray(pose.transform.matrix);
+      } else {
+        reticle.visible = reticleVisible = false;
+      }
+
+      const ch = currentChain();
+      if (reticleVisible && ch.length > 0) {
+        const last = ch[ch.length - 1].pos;
+        const cur = new THREE.Vector3().setFromMatrixPosition(reticle.matrix);
+        liveLine.geometry.setFromPoints([last, cur]);
+        liveLine.visible = true;
+        liveEl.textContent = fmt(last.distanceTo(cur));
+        hintEl.textContent = 'تحرّك إلى النقطة التالية واضغط «+ نقطة»';
+      } else {
+        liveLine.visible = false;
+        liveEl.textContent = '--';
+        hintEl.textContent = reticleVisible ? 'وجّه الدائرة إلى النقطة الأولى واضغط «+ نقطة»' : 'حرّك الجوال ببطء حتى تظهر الدائرة';
+      }
+      renderer.render(scene, camera);
+    }
+
+    function showResults() {
+      const card = document.getElementById('arResultsCard');
+      const list = document.getElementById('arResultsList');
+      list.innerHTML = '';
+      if (!segments.length) { card.classList.add('hidden'); return; }
+      let n = 0;
+      chains.forEach((ch, ci) => {
+        const segs = segments.filter(s => s.chain === ci);
+        segs.forEach((s) => {
+          n++;
+          const li = document.createElement('li');
+          li.textContent = `${n}. ${fmt(s.dist)}`;
+          list.appendChild(li);
+        });
+        if (segs.length > 1) {
+          const li = document.createElement('li');
+          li.className = 'text-amber-600 dark:text-amber-400';
+          li.textContent = `المجموع: ${fmt(totalOfChain(ch))}`;
+          list.appendChild(li);
+        }
+      });
+      card.classList.remove('hidden');
+    }
+
+    document.getElementById('btnCopyArResults').addEventListener('click', () => {
+      const lines = [...document.querySelectorAll('#arResultsList li')].map(li => li.textContent);
+      copyToClipboard(lines.join('\n'));
+    });
+
+    btnStart.addEventListener('click', async () => {
+      try {
+        // إيقاف كاميرا تبويب «الكاميرا» إن كانت تعمل حتى لا تتعارض مع جلسة الواقع المعزّز
+        if (appState.camera.stream) {
+          appState.camera.stream.getTracks().forEach(t => t.stop());
+          appState.camera.stream = null;
+          appState.camera.hasMedia = false;
+        }
+        initThree();
+        clearAll();
+        overlay.classList.remove('hidden');
+        session = await navigator.xr.requestSession('immersive-ar', {
+          requiredFeatures: ['hit-test'],
+          optionalFeatures: ['dom-overlay'],
+          domOverlay: { root: overlay }
+        });
+        renderer.xr.setReferenceSpaceType('local');
+        await renderer.xr.setSession(session);
+        refSpace = renderer.xr.getReferenceSpace();
+        const viewerSpace = await session.requestReferenceSpace('viewer');
+        hitSource = await session.requestHitTestSource({ space: viewerSpace });
+
+        session.addEventListener('select', addPoint);
+        session.addEventListener('end', () => {
+          renderer.setAnimationLoop(null);
+          hitSource = null; session = null;
+          overlay.classList.add('hidden');
+          showResults();
+        });
+        renderer.setAnimationLoop(onFrame);
+      } catch (err) {
+        console.warn('AR:', err);
+        overlay.classList.add('hidden');
+        showToast('تعذر بدء الواقع المعزّز: ' + (err && err.message ? err.message : err));
+      }
+    });
+  </script>
+
 </body>
 </html>

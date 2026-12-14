@@ -1,5 +1,5 @@
 // عامل الخدمة: يحفظ ملفات التطبيق ليعمل دون اتصال بعد أول فتح
-const CACHE = 'ruler-v1';
+const CACHE = 'ruler-v2';
 const CORE = [
   './',
   './index.html',
