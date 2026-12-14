@@ -765,6 +765,10 @@
       const pxA = RULER_START_MARGIN + appState.ruler.posA_mm * appState.pxPerMm;
       const pxB = RULER_START_MARGIN + appState.ruler.posB_mm * appState.pxPerMm;
 
+      // اللوحة أسفل الشاشة في الوضع العمودي (لأن القياس يبدأ من الأعلى)، وأعلاها في الأفقي (لأن المقابض في الأسفل)
+      rulerHud.classList.toggle('top-3', !isVert);
+      rulerHud.classList.toggle('bottom-3', isVert);
+
       if (isVert) {
         // خطوط أفقية ومقابض تتحرك للأعلى والأسفل
         lineA.style.cssText = `top: ${pxA}px; left: 0; right: 0; height: 2px; width: 100%;`;
